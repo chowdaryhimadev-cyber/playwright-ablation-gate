@@ -1,0 +1,28 @@
+{
+  "name": "playwright-ablation-gate",
+  "version": "0.1.0",
+  "description": "Standalone ts-morph AST quality gate and Action-Ablation mutation verifier for Playwright test suites.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "playwright-ablation-gate": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/gate.test.js",
+    "gate": "node dist/cli.js"
+  },
+  "dependencies": {
+    "ts-morph": "^24.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
