@@ -1,5 +1,8 @@
 # `playwright-ablation-gate`
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Playwright Ablation Gate](https://github.com/chowdaryhimadev-cyber/playwright-ablation-gate/actions/workflows/ablation-gate.yml/badge.svg)](https://github.com/chowdaryhimadev-cyber/playwright-ablation-gate/actions/workflows/ablation-gate.yml)
+
 **Catch fake-green AI-generated Playwright tests before they merge.**
 
 **44-second Demo (Excalidraw Benchmark):** [Watch `assets/demo.mp4`](./assets/demo.mp4)
@@ -15,6 +18,12 @@ AI coding agents (Cursor, Claude Code, Codex, Playwright Test Agents) routinely 
    - **`SURVIVED`** → Still passed green with actions removed (hollow/vacuous test, **fails CI with `exit 2`**).
    - **`BASELINE_FAILED`** → Failed baseline or passed only on retry (**fails CI with `exit 2`**, never misclassified as `KILLED`).
    - **`ERROR`** → Browser launch, syntax, or timeout failure (**fails closed with `exit 2`**).
+
+## How It Works
+
+1. **`ts-morph` Static AST Gate:** Scans `.spec.ts` files for Playwright anti-patterns (`waitForTimeout`, `networkidle`, `{ force: true }`, raw CSS/XPath selectors, unawaited promises, hardcoded credentials, conditional `expect()`, and assertion-free `test()` blocks).
+2. **Baseline Green Verification:** Runs the suite with Playwright's JSON reporter first. Broken or pass-on-retry flaky tests fail immediately as `BASELINE_FAILED` (never misclassified as `KILLED`).
+3. **`AsyncLocalStorage` Runtime Action Ablation:** Intercepts runtime `Page` and `Locator` state-mutating actions while preserving `beforeEach`, `page.goto()`, and login setup. Real tests fail without their actions (`KILLED`, `exit 0`); hollow tests still pass green (`SURVIVED`, `exit 2`).
 
 ## Local Excalidraw Validation (`excalidraw/excalidraw @ 0d01218`)
 
@@ -76,7 +85,15 @@ demo/tests/todo-suite.spec.ts                                 | PASS      | SURV
 Result: 0/2 files passed · Gate FAILED (exit 2)
 ```
 
-## GitHub Action
+## CLI Exit Codes
+
+| Exit Code | Meaning |
+| --- | --- |
+| `0` | All checks passed (`AST GATE: PASS` and all tests `KILLED`). |
+| `1` | Invalid CLI arguments, missing target path, or CLI runtime error. |
+| `2` | Gate failed (`AST GATE: FAIL`, `BASELINE_FAILED`, `SURVIVED`, or `ERROR`). |
+
+## GitHub Actions Workflow Example
 
 Drop [`.github/workflows/ablation-gate.yml`](.github/workflows/ablation-gate.yml) into your repository:
 
