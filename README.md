@@ -16,29 +16,38 @@ AI coding agents (Cursor, Claude Code, Codex, Playwright Test Agents) routinely 
    - **`BASELINE_FAILED`** → Failed baseline or passed only on retry (**fails CI with `exit 2`**, never misclassified as `KILLED`).
    - **`ERROR`** → Browser launch, syntax, or timeout failure (**fails closed with `exit 2`**).
 
-## Real-World Benchmark (`excalidraw/excalidraw`)
+## Local Excalidraw Validation (`excalidraw/excalidraw @ 0d01218`)
 
-Evaluated against a local production build of [`excalidraw/excalidraw`](https://github.com/excalidraw/excalidraw) across 15 Playwright tests (all 15 passing baseline green in standard Playwright):
+Evaluated 15 authored specs (10 real user-workflow specs + 5 hollow AI-style specs) against a local production build of [`excalidraw/excalidraw`](https://github.com/excalidraw/excalidraw) at commit `0d01218` (all 15 passing baseline green in standard Playwright):
 
-| Suite | Tests | Baseline | Ablation Verdict | False Positives |
+| Suite | Authored Specs | Baseline | Ablation Verdict | False Positives |
 | --- | --- | --- | --- | --- |
-| Real user workflows (`canvas-workflows.spec.ts`) | 10 | 10/10 passed | **10/10 `KILLED` (`PASS`, exit 0)** | 0 |
+| Real user workflows (`canvas-workflows.spec.ts`) | 10 | 10/10 passed | **10/10 `KILLED` (`PASS`, exit 0)** | 0 across these 10 specs |
 | Hollow AI-style specs (`drawing-and-menus.spec.ts`) | 5 | 5/5 passed | **5/5 `SURVIVED` (`FAIL`, exit 2)** | 0 |
 
 Total runtime (AST + Baseline + Action Ablation): **1m44s**.
 
+### Known Limitations
+
+- **AST Gate vs. Action Ablation:** Static AST rules catch syntax-level anti-patterns (`waitForTimeout`, raw CSS selectors, unawaited promises). Semantic hollow assertions (like asserting only `toHaveTitle` after drawing) pass the AST gate and are caught by runtime Action Ablation.
+- **Runtime Scale:** Sequential ablation takes a few seconds per test (`1m44s` for 15 specs), so `v0.1` is designed for PR-diff and critical-path specs rather than 500-spec full-suite runs.
+- **State & Isolation Boundaries:** Tests that mutate shared backend/database state without per-test isolation may behave differently on ablation reruns; `pnpm` strict-hoisting monorepos are not yet broadly benchmarked.
+
 ## Quickstart
 
 ```bash
-npm install
+git clone https://github.com/chowdaryhimadev-cyber/playwright-ablation-gate.git
+cd playwright-ablation-gate
+npm ci
 npx playwright install chromium
 npm run build
 
-# Run AST Gate + Action Ablation on any Playwright folder or spec
-npx playwright-ablation-gate ./tests
+# Run the built-in Todo app demo (playwright.config.ts + webServer + TodoPage POM)
+node dist/cli.js ./demo
 
-# Try the included Todo app demo (real playwright.config.ts + webServer + TodoPage POM)
-npx playwright-ablation-gate ./demo
+# Run AST Gate + Action Ablation on any Playwright folder or spec
+node dist/cli.js ./path/to/tests
+```
 
 # Reuse an existing CI Playwright JSON report to skip re-running baseline
 npx playwright-ablation-gate ./tests --baseline-report ./playwright-report.json
