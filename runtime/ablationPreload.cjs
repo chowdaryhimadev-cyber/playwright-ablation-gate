@@ -268,12 +268,18 @@ if (mode === "record" || mode === "ablate") {
       try {
         const origHook = testObj[hookName];
         if (typeof origHook !== "function") continue;
-        testObj[hookName] = function (fn, ...rest) {
-          if (typeof fn !== "function") return origHook.call(this, fn, ...rest);
+        testObj[hookName] = function (...args) {
+          const fnIdx = args.findIndex((a) => typeof a === "function");
+          if (fnIdx === -1) return origHook.apply(this, args);
+          const fn = args[fnIdx];
           const wrappedFn = function (...hookArgs) {
             return hookStorage.run(true, () => fn.apply(this, hookArgs));
           };
-          return origHook.call(this, wrappedFn, ...rest);
+          // Preserve Playwright fixture destructuring inspection on fn.toString()
+          wrappedFn.toString = () => fn.toString();
+          const nextArgs = [...args];
+          nextArgs[fnIdx] = wrappedFn;
+          return origHook.apply(this, nextArgs);
         };
       } catch {
         // Ignore read-only / getter-only ESM namespace exports

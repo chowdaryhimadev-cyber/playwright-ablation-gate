@@ -674,7 +674,7 @@ export function runActionAblation(
 ): AblationResult {
   const absSpec = path.resolve(specPath);
   const specDir = path.dirname(absSpec);
-  const timeoutMs = options?.timeoutMs ?? 60_000;
+  const timeoutMs = options?.timeoutMs ?? 300_000;
   const runner = options?.runner ?? defaultRunner;
   const useRuntimeEngine = (options?.engine ?? "runtime") === "runtime" && !options?.runner;
 

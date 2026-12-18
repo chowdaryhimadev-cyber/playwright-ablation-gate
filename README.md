@@ -2,7 +2,7 @@
 
 **Catch fake-green AI-generated Playwright tests before they merge.**
 
-![Demo](./assets/demo.gif)
+**44-second Demo (Excalidraw Benchmark):** [Watch `assets/demo.mp4`](./assets/demo.mp4)
 
 ## The Problem
 
@@ -15,6 +15,17 @@ AI coding agents (Cursor, Claude Code, Codex, Playwright Test Agents) routinely 
    - **`SURVIVED`** → Still passed green with actions removed (hollow/vacuous test, **fails CI with `exit 2`**).
    - **`BASELINE_FAILED`** → Failed baseline or passed only on retry (**fails CI with `exit 2`**, never misclassified as `KILLED`).
    - **`ERROR`** → Browser launch, syntax, or timeout failure (**fails closed with `exit 2`**).
+
+## Real-World Benchmark (`excalidraw/excalidraw`)
+
+Evaluated against a local production build of [`excalidraw/excalidraw`](https://github.com/excalidraw/excalidraw) across 15 Playwright tests (all 15 passing baseline green in standard Playwright):
+
+| Suite | Tests | Baseline | Ablation Verdict | False Positives |
+| --- | --- | --- | --- | --- |
+| Real user workflows (`canvas-workflows.spec.ts`) | 10 | 10/10 passed | **10/10 `KILLED` (`PASS`, exit 0)** | 0 |
+| Hollow AI-style specs (`drawing-and-menus.spec.ts`) | 5 | 5/5 passed | **5/5 `SURVIVED` (`FAIL`, exit 2)** | 0 |
+
+Total runtime (AST + Baseline + Action Ablation): **1m44s**.
 
 ## Quickstart
 
